@@ -1,376 +1,125 @@
-// ========================================
-// Abdulbari Mulla - Portfolio JavaScript
-// ========================================
+'use strict';
 
-document.addEventListener('DOMContentLoaded', () => {
-  initNavigation();
-  initScrollAnimations();
-  initTypingEffect();
-  initParticles();
-  initSkillBars();
-  initContactForm();
-  initScrollProgress();
-  initCounterAnimation();
+const languageButton = document.getElementById('language');
+const menuButton = document.getElementById('menu-toggle');
+const navigation = document.getElementById('navigation');
+const dialog = document.getElementById('project-dialog');
+let language = 'ar';
+let projectTrigger;
+
+document.querySelectorAll('[data-en]').forEach(element => {
+  element.dataset.ar = element.innerHTML;
 });
 
-// ========================================
-// Navigation
-// ========================================
-function initNavigation() {
-  const navbar = document.getElementById('navbar');
-  const hamburger = document.getElementById('hamburger');
-  const navLinks = document.getElementById('nav-links');
-  const navItems = navLinks?.querySelectorAll('a');
-
-  // Hamburger menu toggle
-  hamburger?.addEventListener('click', () => {
-    hamburger.classList.toggle('active');
-    navLinks.classList.toggle('active');
-    document.body.classList.toggle('no-scroll');
-  });
-
-  // Close menu on link click
-  navItems?.forEach(link => {
-    link.addEventListener('click', () => {
-      hamburger.classList.remove('active');
-      navLinks.classList.remove('active');
-      document.body.classList.remove('no-scroll');
-    });
-  });
-
-  // Navbar scroll effect
-  let lastScroll = 0;
-  window.addEventListener('scroll', () => {
-    const currentScroll = window.pageYOffset;
-
-    if (currentScroll > 80) {
-      navbar.classList.add('scrolled');
-    } else {
-      navbar.classList.remove('scrolled');
-    }
-
-    // Active section highlighting
-    const sections = document.querySelectorAll('section[id]');
-    sections.forEach(section => {
-      const sectionTop = section.offsetTop - 120;
-      const sectionHeight = section.offsetHeight;
-      const sectionId = section.getAttribute('id');
-
-      if (currentScroll >= sectionTop && currentScroll < sectionTop + sectionHeight) {
-        navItems?.forEach(link => {
-          link.classList.remove('active');
-          if (link.getAttribute('href') === `#${sectionId}`) {
-            link.classList.add('active');
-          }
-        });
-      }
-    });
-
-    lastScroll = currentScroll;
-  });
-
-  // Smooth scroll for anchor links
-  document.querySelectorAll('a[href^="#"]').forEach(anchor => {
-    anchor.addEventListener('click', function (e) {
-      e.preventDefault();
-      const target = document.querySelector(this.getAttribute('href'));
-      if (target) {
-        const offset = 80;
-        const targetPosition = target.getBoundingClientRect().top + window.pageYOffset - offset;
-        window.scrollTo({
-          top: targetPosition,
-          behavior: 'smooth'
-        });
-      }
-    });
-  });
-}
-
-// ========================================
-// Scroll Animations (Intersection Observer)
-// ========================================
-function initScrollAnimations() {
-  const observerOptions = {
-    root: null,
-    rootMargin: '0px 0px -60px 0px',
-    threshold: 0.1
-  };
-
-  const observer = new IntersectionObserver((entries) => {
-    entries.forEach(entry => {
-      if (entry.isIntersecting) {
-        entry.target.classList.add('animate-in');
-
-        // Stagger children animations
-        const children = entry.target.querySelectorAll('[data-animate-child]');
-        children.forEach((child, index) => {
-          child.style.transitionDelay = `${index * 0.1}s`;
-          child.classList.add('animate-in');
-        });
-
-        observer.unobserve(entry.target);
-      }
-    });
-  }, observerOptions);
-
-  document.querySelectorAll('[data-animate]').forEach(el => {
-    observer.observe(el);
-  });
-}
-
-// ========================================
-// Typing Effect
-// ========================================
-function initTypingEffect() {
-  const typingElement = document.getElementById('typing-text');
-  if (!typingElement) return;
-
-  const titles = [
-    'Backend Developer',
-    'Software Engineer',
-    'GIS Data Specialist',
-    'Problem Solver'
-  ];
-
-  let titleIndex = 0;
-  let charIndex = 0;
-  let isDeleting = false;
-  let isPaused = false;
-
-  function type() {
-    const currentTitle = titles[titleIndex];
-
-    if (isPaused) {
-      setTimeout(type, 1500);
-      isPaused = false;
-      isDeleting = true;
-      return;
-    }
-
-    if (!isDeleting) {
-      typingElement.textContent = currentTitle.substring(0, charIndex + 1);
-      charIndex++;
-
-      if (charIndex === currentTitle.length) {
-        isPaused = true;
-        setTimeout(type, 50);
-        return;
-      }
-      setTimeout(type, 80);
-    } else {
-      typingElement.textContent = currentTitle.substring(0, charIndex - 1);
-      charIndex--;
-
-      if (charIndex === 0) {
-        isDeleting = false;
-        titleIndex = (titleIndex + 1) % titles.length;
-      }
-      setTimeout(type, 40);
-    }
-  }
-
-  setTimeout(type, 1000);
-}
-
-// ========================================
-// Particle Background
-// ========================================
-function initParticles() {
-  const canvas = document.getElementById('particles-canvas');
-  if (!canvas) return;
-
-  const ctx = canvas.getContext('2d');
-  let particles = [];
-  let animationId;
-
-  function resize() {
-    canvas.width = canvas.parentElement.offsetWidth;
-    canvas.height = canvas.parentElement.offsetHeight;
-  }
-
-  function createParticles() {
-    particles = [];
-    const count = Math.floor((canvas.width * canvas.height) / 12000);
-    for (let i = 0; i < Math.min(count, 120); i++) {
-      particles.push({
-        x: Math.random() * canvas.width,
-        y: Math.random() * canvas.height,
-        vx: (Math.random() - 0.5) * 0.4,
-        vy: (Math.random() - 0.5) * 0.4,
-        radius: Math.random() * 1.5 + 0.5,
-        opacity: Math.random() * 0.4 + 0.1
+function setLanguage(next) {
+  language = next;
+  document.documentElement.lang = next;
+  document.documentElement.dir = next === 'ar' ? 'rtl' : 'ltr';
+  document.querySelectorAll('[data-en]').forEach(element => {
+    if (next === 'ar') element.innerHTML = element.dataset.ar;
+    else {
+      element.replaceChildren();
+      element.dataset.en.replace(/\\n/g, '\n').split('\n').forEach((line, index) => {
+        if (index) element.append(document.createElement('br'));
+        element.append(document.createTextNode(line));
       });
     }
+  });
+  languageButton.textContent = next === 'ar' ? 'EN' : 'عربي';
+  languageButton.setAttribute('aria-label', next === 'ar' ? 'Switch to English' : 'التبديل للعربية');
+  menuButton.setAttribute('aria-label', next === 'ar' ? 'القائمة' : 'Menu');
+  document.querySelector('.portrait img').alt = next === 'ar' ? 'عبدالباري عبدالله ملا' : 'Abdulbari Abdullah Mulla';
+  document.title = next === 'ar' ? 'عبدالباري ملا — برمجيات وبيانات مكانية' : 'Abdulbari Mulla — Software & Spatial Data';
+  document.getElementById('copy-status').textContent = '';
+  try { localStorage.setItem('portfolio-language', next); } catch {}
+  window.dispatchEvent(new CustomEvent('portfolio:language'));
+}
+languageButton.addEventListener('click', () => setLanguage(language === 'ar' ? 'en' : 'ar'));
+try { if (localStorage.getItem('portfolio-language') === 'en') setLanguage('en'); } catch {}
+
+function closeMenu() {
+  menuButton.setAttribute('aria-expanded', 'false');
+  navigation.classList.remove('open');
+}
+menuButton.addEventListener('click', () => {
+  const expanded = menuButton.getAttribute('aria-expanded') !== 'true';
+  menuButton.setAttribute('aria-expanded', String(expanded));
+  navigation.classList.toggle('open', expanded);
+});
+navigation.querySelectorAll('a').forEach(link => link.addEventListener('click', closeMenu));
+document.addEventListener('keydown', event => {
+  if (event.key === 'Escape' && menuButton.getAttribute('aria-expanded') === 'true') {
+    closeMenu(); menuButton.focus();
   }
+});
+document.addEventListener('click', event => {
+  if (!event.target.closest('.nav-shell')) closeMenu();
+});
+matchMedia('(min-width: 761px)').addEventListener('change', closeMenu);
 
-  function drawParticles() {
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-    particles.forEach((p, i) => {
-      // Draw particle
-      ctx.beginPath();
-      ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
-      ctx.fillStyle = `rgba(0, 212, 170, ${p.opacity})`;
-      ctx.fill();
-
-      // Move particle
-      p.x += p.vx;
-      p.y += p.vy;
-
-      // Wrap around
-      if (p.x < 0) p.x = canvas.width;
-      if (p.x > canvas.width) p.x = 0;
-      if (p.y < 0) p.y = canvas.height;
-      if (p.y > canvas.height) p.y = 0;
-
-      // Draw connections
-      for (let j = i + 1; j < particles.length; j++) {
-        const p2 = particles[j];
-        const dx = p.x - p2.x;
-        const dy = p.y - p2.y;
-        const dist = Math.sqrt(dx * dx + dy * dy);
-
-        if (dist < 120) {
-          ctx.beginPath();
-          ctx.moveTo(p.x, p.y);
-          ctx.lineTo(p2.x, p2.y);
-          ctx.strokeStyle = `rgba(0, 212, 170, ${0.08 * (1 - dist / 120)})`;
-          ctx.lineWidth = 0.5;
-          ctx.stroke();
-        }
-      }
-    });
-
-    animationId = requestAnimationFrame(drawParticles);
+const projects = {
+  bulbul: {
+    ar: ['البلبل البليغ', 'مشروع التخرج · قيادة وتنسيق واختبار', 'منصة للكتابة والتصحيح باللغة العربية بمساعدة الذكاء الاصطناعي. كان دوري قيادة الفريق واختبار تجربة الموقع.', ['اقترحت خصائص للمشروع ونسّقت العمل وتابعت تقدّم الفريق.', 'اختبرت الموقع ومسارات المستخدم ورصدت المشكلات الوظيفية ومشكلات سهولة الاستخدام.', 'اقترحت تحسينات بناءً على الملاحظات ونتائج الاختبارات. استخدم المشروع Stitch للنماذج الأولية.', 'كانت مساهمتي في القيادة والتنسيق والتقييم، ولم أكتب كود المشروع.']],
+    en: ['Al-Bulbul Al-Balegh', 'Graduation project · Leadership, coordination & testing', 'An AI-assisted Arabic writing and correction platform. My contribution was team leadership and testing the website experience.', ['Proposed features, coordinated the work, and followed up on team progress.', 'Tested the website and user flows, reporting functional and usability issues.', 'Suggested improvements from observations and test results. The project used Stitch for interface prototyping.', 'My contribution was leadership, coordination, and evaluation. I did not write the project code.']]
+  },
+  automation: {
+    ar: ['أداة البحث عن الأرقام المميزة', 'Java · PowerToys OCR · أداة شخصية', 'برنامج Java كتبته بنفسي ويعمل من بيئة التطوير ويعرض النتائج في الطرفية.', ['أتمتُّ الماوس ولوحة المفاتيح على ويندوز للتعامل مع شاشة جوال معروضة باستخدام أداة منفصلة.', 'يشغّل البرنامج اختصار PowerToys OCR للحصول على النص، ثم يعالجه وفق قواعد محددة لتقييم أنماط الأرقام.', 'قراءة الصورة تنفذها PowerToys، ويستخدم برنامج Java النص الناتج ويعرض الأرقام المرشحة ودرجاتها في الطرفية.', 'الأداة تعتمد على إحداثيات شاشة ثابتة وما زالت قابلة للتحسين.']],
+    en: ['Premium Phone Number Automation', 'Java · PowerToys OCR · Personal tool', 'A Java program I wrote independently, run from an IDE with terminal output.', ['Automates Windows mouse and keyboard actions on a phone screen mirrored through a separate tool.', 'Triggers the PowerToys OCR shortcut, then processes the extracted text using predefined number-pattern rules.', 'PowerToys provides OCR. The Java program uses its text output and displays candidate numbers and scores in the terminal.', 'Uses fixed screen coordinates and still has room for improvement.']]
+  },
+  notes: {
+    ar: ['تطبيق الملاحظات', 'PHP · SQLite · قيد التطوير', 'مشروع تعلّم جارٍ، أطبّق فيه أساسيات الباك إند أثناء تعلّم PHP.', ['أبني تطبيق ملاحظات بسيطًا باستخدام PHP وSQLite.', 'أتدرّب فيه على التوجيه ومعالجة النماذج وعمليات قواعد البيانات.', 'المشروع قيد التطوير، وأستمر في تطوير معرفتي بالباك إند من خلاله.']],
+    en: ['Notes Web Application', 'PHP · SQLite · In progress', 'An ongoing learning project for practising backend fundamentals while learning PHP.', ['Building a simple notes application using PHP and SQLite.', 'Practising routing, form handling, and database operations.', 'The project is in progress as I continue building my backend knowledge.']]
+  },
+  upload: {
+    ar: ['أتمتة رفع ملفات التوسيم', 'Python بمساعدة الذكاء الاصطناعي', 'سكربتات تساعد في إدارة رفع ملفات التوسيم المتكررة إلى GitHub.', ['تقارن الملفات المحلية بمحتوى المستودع وتحدد الاختلافات.', 'أحدد أرقام الصفوف أو نطاقاتها المطلوبة، وتساعد السكربتات في رفعها.', 'طوّرتها بمساعدة الذكاء الاصطناعي، وأفهم منطقها وأعدّلها بالمساعدة نفسها.', 'المشهد المعروض تصور عام لسير العمل، ويستخدم عناصر توضيحية دون بيانات العمل.']],
+    en: ['Annotation Upload Automation', 'AI-assisted Python', 'Scripts that help manage repetitive annotation-file uploads to GitHub.', ['Compare local files with repository contents and flag differences.', 'I specify the row numbers or ranges to upload, and the scripts handle those uploads.', 'Developed with AI assistance. I understand their logic and modify them with AI help.', 'The visual is a conceptual workflow using illustrative elements without work data.']]
   }
-
-  resize();
-  createParticles();
-  drawParticles();
-
-  window.addEventListener('resize', () => {
-    resize();
-    createParticles();
+};
+document.querySelectorAll('[data-project]').forEach(button => {
+  button.addEventListener('click', () => {
+    projectTrigger = button;
+    const [title, category, summary, details] = projects[button.dataset.project][language];
+    document.getElementById('dialog-title').textContent = title;
+    document.getElementById('dialog-category').textContent = category;
+    document.getElementById('dialog-summary').textContent = summary;
+    document.getElementById('dialog-details').replaceChildren(...details.map(text => {
+      const item = document.createElement('li'); item.textContent = text; return item;
+    }));
+    dialog.showModal();
+    window.dispatchEvent(new CustomEvent('portfolio:dialog', {detail: {keyboard: button.matches(':focus-visible')}}));
+    document.body.style.overflow = 'hidden';
   });
+});
+document.getElementById('close-dialog').addEventListener('click', () => dialog.close());
+dialog.addEventListener('click', event => {
+  const bounds = dialog.getBoundingClientRect();
+  if (event.target === dialog && (event.clientX < bounds.left || event.clientX > bounds.right || event.clientY < bounds.top || event.clientY > bounds.bottom)) dialog.close();
+});
+dialog.addEventListener('close', () => {
+  document.body.style.overflow = '';
+  projectTrigger?.focus({preventScroll: true});
+});
+document.getElementById('dialog-contact').addEventListener('click', () => dialog.close());
 
-  // Pause when not visible
-  const heroObserver = new IntersectionObserver((entries) => {
+document.getElementById('copy-email').addEventListener('click', async () => {
+  const status = document.getElementById('copy-status');
+  try {
+    await navigator.clipboard.writeText('aabamula@gmail.com');
+    status.textContent = language === 'ar' ? 'تم نسخ البريد' : 'Email copied';
+  } catch {
+    status.textContent = language === 'ar' ? 'البريد متاح للنسخ من الرابط أعلاه' : 'Select the email address above to copy it.';
+  }
+});
+
+if ('IntersectionObserver' in window) {
+  const sectionObserver = new IntersectionObserver(entries => {
     entries.forEach(entry => {
-      if (entry.isIntersecting) {
-        if (!animationId) drawParticles();
-      } else {
-        cancelAnimationFrame(animationId);
-        animationId = null;
-      }
+      if (!entry.isIntersecting) return;
+      navigation.querySelectorAll('a').forEach(link => {
+        if (link.hash === '#' + entry.target.id) link.setAttribute('aria-current', 'location');
+        else link.removeAttribute('aria-current');
+      });
     });
-  });
-
-  const heroSection = document.getElementById('hero');
-  if (heroSection) heroObserver.observe(heroSection);
-}
-
-// ========================================
-// Skill Bars Animation
-// ========================================
-function initSkillBars() {
-  const skillBars = document.querySelectorAll('.skill-progress-fill');
-  if (!skillBars.length) return;
-
-  const observer = new IntersectionObserver((entries) => {
-    entries.forEach(entry => {
-      if (entry.isIntersecting) {
-        const fill = entry.target;
-        const width = fill.getAttribute('data-width');
-        setTimeout(() => {
-          fill.style.width = width + '%';
-        }, 200);
-        observer.unobserve(fill);
-      }
-    });
-  }, { threshold: 0.3 });
-
-  skillBars.forEach(bar => observer.observe(bar));
-}
-
-// ========================================
-// Contact Form
-// ========================================
-function initContactForm() {
-  const form = document.getElementById('contact-form');
-  if (!form) return;
-
-  form.addEventListener('submit', (e) => {
-    e.preventDefault();
-
-    const formData = new FormData(form);
-    const name = formData.get('name');
-    const email = formData.get('email');
-    const subject = formData.get('subject');
-    const message = formData.get('message');
-
-    // Build mailto link
-    const mailtoLink = `mailto:aabamula@gmail.com?subject=${encodeURIComponent(subject || 'Portfolio Contact')}&body=${encodeURIComponent(`From: ${name}\nEmail: ${email}\n\n${message}`)}`;
-    window.location.href = mailtoLink;
-
-    // Show success state
-    const btn = form.querySelector('.submit-btn');
-    const originalText = btn.innerHTML;
-    btn.innerHTML = '<i class="fas fa-check"></i> Message Sent!';
-    btn.classList.add('success');
-
-    setTimeout(() => {
-      btn.innerHTML = originalText;
-      btn.classList.remove('success');
-      form.reset();
-    }, 3000);
-  });
-}
-
-// ========================================
-// Scroll Progress Bar
-// ========================================
-function initScrollProgress() {
-  const progressBar = document.getElementById('scroll-progress');
-  if (!progressBar) return;
-
-  window.addEventListener('scroll', () => {
-    const windowHeight = document.documentElement.scrollHeight - document.documentElement.clientHeight;
-    const scrolled = (window.scrollY / windowHeight) * 100;
-    progressBar.style.width = scrolled + '%';
-  });
-}
-
-// ========================================
-// Counter Animation
-// ========================================
-function initCounterAnimation() {
-  const counters = document.querySelectorAll('[data-count]');
-  if (!counters.length) return;
-
-  const observer = new IntersectionObserver((entries) => {
-    entries.forEach(entry => {
-      if (entry.isIntersecting) {
-        const counter = entry.target;
-        const target = parseInt(counter.getAttribute('data-count'));
-        const duration = 2000;
-        const increment = target / (duration / 16);
-        let current = 0;
-
-        const updateCounter = () => {
-          current += increment;
-          if (current < target) {
-            counter.textContent = Math.floor(current);
-            requestAnimationFrame(updateCounter);
-          } else {
-            counter.textContent = target;
-          }
-        };
-
-        updateCounter();
-        observer.unobserve(counter);
-      }
-    });
-  }, { threshold: 0.5 });
-
-  counters.forEach(counter => observer.observe(counter));
+  }, { rootMargin: '-15% 0px -55% 0px' });
+  document.querySelectorAll('main>section[id]').forEach(section => sectionObserver.observe(section));
 }
