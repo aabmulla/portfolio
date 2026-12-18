@@ -115,3 +115,14 @@ test('the public build fingerprints all linked local files and fonts, including 
   assert.equal(existsSync(resolve(output, '.git')), false);
   assert.equal(existsSync(resolve(output, 'tests')), false);
 });
+
+test('publishing back to the root keeps the content version stable across rebuilds', () => {
+  execFileSync(process.execPath, ['scripts/build.mjs', '--write-source'], {cwd: root});
+  const first = JSON.parse(readFileSync(resolve(root, 'version.json'), 'utf8'));
+  execFileSync(process.execPath, ['scripts/build.mjs', '--write-source'], {cwd: root});
+  const second = JSON.parse(readFileSync(resolve(root, 'version.json'), 'utf8'));
+  assert.equal(first.version, second.version);
+  const source = readFileSync(resolve(root, 'index.html'), 'utf8');
+  assert.equal([...source.matchAll(/name="site-version"/g)].length, 1);
+  assert.ok(source.includes(`content="${second.version}"`));
+});

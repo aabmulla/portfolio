@@ -40,8 +40,11 @@ for (const [name, bytes] of files) {
     (match, quote, link) => `url(${quote}${versioned(link, name)}${quote})`);
   files.set(name, Buffer.from(css));
 }
-let html = files.get('index.html').toString('utf8').replace(/\b(src|href)=(['"])([^'"]+)\2/g,
+let html = files.get('index.html').toString('utf8')
+  .replace(/^\s*<meta name="site-(?:version|published-at)"[^>]+>\n/gm, '')
+  .replace(/\b(src|href)=(['"])([^'"]+)\2/g,
   (match, attribute, quote, link) => `${attribute}=${quote}${versioned(link)}${quote}`);
+files.set('index.html', Buffer.from(html));
 const digest = createHash('sha256');
 for (const [name, bytes] of [...files].sort(([a], [b]) => a.localeCompare(b))) {
   digest.update(name).update('\0').update(bytes).update('\0');
@@ -57,5 +60,13 @@ for (const [name, bytes] of files) {
   if (relative(output, destination).startsWith('..')) throw new Error('Invalid output path');
   mkdirSync(dirname(destination), {recursive: true});
   writeFileSync(destination, bytes);
+}
+// Some connected static hosts publish the repository root. Keep it current too.
+if (process.argv.includes('--write-source')) {
+  for (const [name, bytes] of files) {
+    if (name === 'index.html' || name === 'version.json' || name.endsWith('.css')) {
+      writeFileSync(resolve(root, name), bytes);
+    }
+  }
 }
 console.log(`Built ${files.size} public files, release ${version}`);
