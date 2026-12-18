@@ -17,7 +17,7 @@ Run `python -m http.server 8080 --bind 127.0.0.1` from this directory and open `
 - `assets/abdulbari.jpg` is the owner-supplied portrait stored locally.
 - Project graphics are illustrative concepts, labeled in both languages. They are not screenshots of the applications.
 - The CV remains available as `Abdulbari_Mulla_CV.pdf`.
-- The downloadable PDF is the existing file and has not been regenerated from the updated website content.
+- The downloadable PDF is the owner-supplied file, uploaded exactly as provided without rewriting or regenerating it.
 - Familjen Grotesk is embedded locally in `assets/font.css`. Its license is included in `assets/OFL.txt`. IBM Plex Sans Arabic is also stored locally with its license in `assets/IBM-Plex-OFL.txt`.
 
 ## Deployment
