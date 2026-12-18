@@ -22,6 +22,12 @@ Run `python -m http.server 8080 --bind 127.0.0.1` from this directory and open `
 
 ## Deployment
 
-The site uses GitHub Pages with the existing custom domain in `CNAME`. No build step or backend is required. Changes must be committed and pushed separately to publish them.
+The site uses GitHub Pages with the existing custom domain in `CNAME`. Pushing to `main` runs `.github/workflows/pages.yml`, which tests and builds the static site, then publishes `_site`.
+
+`node scripts/build.mjs` builds a local release. Preview `_site` to exercise the production cache behavior. No package installation is required.
+
+The build appends a content fingerprint to local stylesheet, script, image, font, favicon, and PDF URLs. A changed asset therefore gets a new request URL. `version.json` identifies the release. `freshness.js` checks it with `cache: 'no-store'` on page load, page restoration, and visible visits, at most once per minute. A newer release is loaded using a versioned page URL, retaining the current query parameters and section. Offline or failed checks leave the page usable. Older edge responses and repeated refreshes to the same release are ignored.
+
+An old HTML page from before this mechanism cannot run the version checker. Opening the new versioned site URL once bypasses that saved page. Server cache headers remain controlled by the hosting service.
 
 Contact links open email, phone, GitHub, or LinkedIn directly. Email copying uses the browser clipboard on HTTPS or localhost, with an explanatory fallback when access is unavailable.
